@@ -1,0 +1,454 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{mathpazo}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The theory to be synthesized: components}}
+
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\AtBeginDocument{\setlength{\abovedisplayskip}{8pt plus 2pt}\setlength{\belowdisplayskip}{8pt plus 2pt}%
+\setlength{\abovedisplayshortskip}{8pt plus 2pt}\setlength{\belowdisplayshortskip}{8pt plus 2pt}}
+
+\newcommand{\s}[1]{{\small(\S#1)}}
+\newcommand{\cat}[1]{\textsf{#1}}
+\newcommand{\ty}[1]{\textsc{#1}}
+\newcommand{\sem}[1]{\mathit{#1}}
+\newcommand{\eg}[1]{`#1'}
+\newcommand{\defeq}{\mathrel{\overset{\text{df}}{\Leftrightarrow}}}
+\newcommand{\deq}{\mathrel{\overset{\text{df}}{=}}}
+\newcommand{\drs}[2]{{\renewcommand{\arraystretch}{1.1}%
+  \begin{array}{|@{\;}l@{\;}|}\hline #1\\\hline #2\\\hline\end{array}}}
+\newcommand{\sd}[1]{\{\,#1\,\}}
+% component heading: number, name, status, book sections
+\newcounter{comp}
+\newcommand{\comp}[4]{\needspace{5\baselineskip}\refstepcounter{comp}\label{c:#1}%
+  \medskip\textbf{C\thecomp.\ #2}\hfill{\small\textsc{#3}\ $\cdot$\ \S#4}\par\nopagebreak}
+\newcommand{\C}[1]{C\ref{c:#1}}
+\newcommand{\open}[1]{\textit{Open:} #1}
+
+\title{\vspace{-1.6cm}\textbf{The theory to be synthesized}\\[2pt]
+  \large Its components, and what each must contain}
+\author{}\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.6cm}
+
+Ganesalingam's book develops its theory by example, and never collects the rules
+into one system. This document lists the components of that system, what each
+consists of, and the rules the book gives for it. The synthesis would then
+state every rule in full. References (\S3.3) are to the book.
+
+Each component is marked by how much of it the book supplies:
+\textsc{stated} (the rules are there and need only collecting),
+\textsc{partial} (some are missing or given only by example), or
+\textsc{sketched} (little more than an idea). \textit{Open} marks what the
+synthesis has to supply. Those points, the statuses, and the \eg{Gubby} column
+below are my assessment, not the book's.
+
+\section{Overview}
+
+The theory describes a \textbf{language state} that changes as a text is read.
+Processing one sentence takes the following steps.
+
+\begin{enumerate}
+\item \textbf{Parse} the sentence with the state's grammar. Each parse is a tree
+  with a meaning built from it. {\small(\C{lam}, \C{rules}--\C{base}, \C{cand})}
+\item \textbf{Type} each parse: compute which types are assigned and which are
+  required. {\small(\C{kinds}--\C{coerce}, \C{assign}--\C{req})}
+\item \textbf{Filter} the parses. The sentence is accepted if exactly one is left. {\small(\C{filter})}
+\item \textbf{Complete} the meaning: pronouns, \eg{the}, unstated arguments. {\small(\C{ana}, \C{covert})}
+\item \textbf{Update}: merge the meaning into the context, and extend the state
+  if the sentence is a definition or another state-changing statement. {\small(\C{state}--\C{other}, \C{update})}
+\end{enumerate}
+
+Gubby would use this in one direction more than the book does. An MPL source fixes the
+intended parse, from which prose is generated; steps 1--3 then check that the
+prose has that parse and no other. The components are the same either way.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lP{0.36\linewidth}P{0.13\linewidth}L@{}}
+\toprule
+& \textbf{Component} & \textbf{In the book} & \textbf{Gubby (proposed)}\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Meaning}}\\
+\C{drs} & Discourse representation structures & partial & core\\
+\C{lam} & $\lambda$-DRT & stated & core\\
+\C{pre} & Defining DRSs and presuppositions & stated & core; yields obligations\\
+\multicolumn{4}{@{}l}{\textit{Adaptive grammar}}\\
+\C{rules} & Grammar rules & stated & core\\
+\C{base} & Base grammar & partial & core, as a small fragment\\
+\C{state} & Language state & partial & core\\
+\C{defs} & Definitions & partial & core\\
+\C{other} & Other state-changing statements & partial & core\\
+\multicolumn{4}{@{}l}{\textit{Types}}\\
+\C{kinds} & Kinds of type & stated & core\\
+\C{infer} & Type inference rules & stated & core\\
+\C{coerce} & Subtyping and coercion & partial & core\\
+\multicolumn{4}{@{}l}{\textit{Typed parsing}}\\
+\C{cand} & Candidate parses & stated & core\\
+\C{assign} & Type assignment & stated & core\\
+\C{req} & Type requirements & stated & core\\
+\C{filter} & Filters & partial & core\\
+\multicolumn{4}{@{}l}{\textit{Discourse}}\\
+\C{update} & Context and insertion point & stated & core\\
+\C{blocks} & Blocks and named results & partial & definitions core, proofs later\\
+\C{ana} & Pronouns and definite descriptions & sketched & core, in a simple form\\
+\multicolumn{4}{@{}l}{\textit{Extensions}}\\
+\C{bind} & Notation that binds variables & sketched & core: the PoC needs it\\
+\C{short} & Families, ellipsis, symbolic shorthand & sketched & core in part: the PoC needs lists\\
+\C{covert} & Covert arguments & partial & later\\
+\C{sys} & Systems, models, identification & stated & systems core, the rest later\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Meaning}
+
+\comp{drs}{Discourse representation structures}{partial}{3.3.2, 3.3.3, 3.3.6, 3.5.1}
+A DRS $D=[x_1\dots x_n\mid\gamma_1;\dots;\gamma_m]$ is a list of
+\emph{referents} and a list of \emph{conditions}. Collected from across the book:
+\[
+\begin{array}{@{}r@{\;}l@{\qquad}l@{}}
+a ::= & x \mid f(a_1,\dots,a_k) & \text{entities: referents, and functions applied to entities}\\
+A ::= & X \mid a\oplus a' \mid \dots & \text{collections: plural referents, and sums}\\
+\gamma ::= & P(\dots)\mid a=a'\mid A=A'\mid x\in X & \text{atomic conditions}\\
+ \mid & \neg D\mid D\Rightarrow D'\mid D\Leftrightarrow D' & \text{complex conditions}\\
+ \mid & D\vdash D'\mid{}\vdash D & \text{explanation: why $D'$ (or $D$) holds}
+\end{array}
+\]
+\begin{itemize}
+\item \textbf{Referents} are singular or plural. A variable of the text is a \emph{named}
+  singular referent. A pronoun is a marked referent that must later be equated with another.
+\item \textbf{Accessibility}: a DRS can use its own referents, those of any DRS
+  containing it, and, on the right of $\Rightarrow$, those of the left side.
+\item \textbf{Merge} $D\sqcup D'$ concatenates the referents and the conditions.
+\item \textbf{Command}: a condition commands those after it in the same DRS;
+  those inside the right side, if it is in the left side of a $\Rightarrow$; and everything
+  nested in a condition it commands. Presuppositions (\C{pre}) and
+  types (\C{assign}) both depend on it.
+\end{itemize}
+\open{The book has no condition for \eg{or}. It uses $\Leftrightarrow$ without defining
+accessibility or command for it. A truth definition is also left to the DRT literature.}
+
+\comp{lam}{$\lambda$-DRT}{stated}{3.3.7}
+A simply typed $\lambda$-calculus over DRSs, giving every constituent a meaning.
+\begin{itemize}
+\item \textbf{Base categories}: $t$ (DRSs), $e$ (entities), $E$ (collections), and
+  $\sem{var}\subset e$ (variables of the text).
+\item \textbf{Terms}: variables, abstraction, application, DRSs, $\sqcup$, and
+  numbered slots $0,1,\dots$ standing for the meanings of a rule's constituents.
+\item \textbf{Composition}: put the constituents' meanings in the slots and $\beta$-reduce.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\cat{S}, \cat{Formula} & $t$ & \cat{NBar}, \cat{VP}, $\cat{AP}_{\text{dist}}$ & $e\to t$\\
+\cat{Term} & $e$ & $\cat{AP}_{\text{coll}}$ & $E\to t$\\
+\cat{Var} & $\sem{var}$ & $\cat{NP}_{\text{sg}}$ & $(e\to t)\to t$\\
+Definiendum & $t\to t$ & $\cat{Det}_{\text{sg}}$ & $(e\to t)\to(e\to t)\to t$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A term can serve as a noun phrase through $\cat{NP}\to\cat{Term}\ \sd{\lambda v.\,v(0)}$, and not the
+reverse. A distributive predicate given a plural is \emph{lifted}: $P(X)$ abbreviates
+$[x\mid x\in X]\Rightarrow[\,\mid P(x)]$.
+
+\comp{pre}{Defining DRSs and presuppositions}{stated}{3.3.5}
+Each predicate and function has one \emph{defining DRS} containing a central condition,
+$P(\dots)\defeq\dots$ or $f(\dots)\deq\dots$. For the reciprocal of a number:
+\[
+\drs{x\;\;a}{\sem{number}(x)\\ \sem{number}(a)\\ \sem{times}(x,a)=1()\\ \sem{reciprocal}(x)\deq a}
+\qquad
+\begin{array}{l}
+\text{Every condition commanding the central one is presupposed}\\
+\text{by each use, with referents that are not arguments}\\
+\text{existentially quantified. Here: }x\text{ is a number, and some }a\\
+\text{has }x\cdot a=1.
+\end{array}
+\]
+Presuppositions belong to the symbol, not to its uses, and never supply type
+information. \open{the book says they must hold, but not how they are collected
+and discharged. For Gubby they are natural proof obligations.}
+
+\section{Adaptive grammar}
+
+\comp{rules}{Grammar rules}{stated}{3.1, 3.2}
+A rule has a category on the left; on the right, a sequence of fixed tokens and
+numbered slots; and a $\lambda$-DRT term. Words, notation and constructions all
+take this form, so there is no separate lexicon:
+\begin{align*}
+\cat{S} &\to \cat{NP}_0\ \cat{VP}_1 && \sd{0(1)}\\
+\cat{AP}_{\text{dist}} &\to \text{prime} && \sd{\lambda x.\,[\,\mid\sem{prime}_{\ty{Number}}(x)]}\\
+\cat{Term}_{\ty{Number}} &\to [\,\cat{Term}_{\ty{Field},0}:\cat{Term}_{\ty{Field},1}\,] && \sd{\sem{degree}(0,1)}
+\end{align*}
+Different meanings of one word or symbol are different rules. The type labels are not part of
+the context-free category: they become requirements and assignments in typed parsing.
+
+\comp{base}{Base grammar}{partial}{2.3, 3.1, 3.3, 3.4}
+The fixed rules, which contain no mathematics. The book gives a few of them; the coverage below is
+assembled from its examples and from what definitions commonly need:
+\begin{itemize}
+\item \textbf{Clauses}: noun phrase and verb phrase, \eg{is} with an adjective or
+  noun, \eg{if\dots then}, \eg{if and only if}, \eg{and}, \eg{or}, negation, \eg{such that},
+  \eg{for all/some}, \eg{there is}.
+\item \textbf{Noun phrases}: determiners \eg{a}, \eg{some}, \eg{every}, \eg{the}, \eg{no};
+  apposed variables (\eg{a set $S$}); coordination; pronouns; plurals.
+\item \textbf{Text--symbol boundary}: $\cat{NP}\to\cat{Term}$, $\cat{S}\to\cat{Formula}$.
+\item \textbf{Discourse and definitions}: \eg{let}, \eg{suppose}, \eg{since}, \eg{hence},
+  \eg{we say that}, \eg{we write}.
+\end{itemize}
+\open{the grammar as a whole. The book states about a dozen rules and otherwise only
+describes coverage. The synthesis must also settle singular and plural
+forms of defined words, \eg{a} meaning \eg{some} or \eg{every}, and prepositional
+phrases (\S8.1), which the book mentions without giving rules.}
+
+\comp{state}{Language state}{partial}{1.2.2, 2.6, 3.4}
+The book speaks of the language changing over time but does not write the state down.
+From its uses, it consists of:
+\begin{center}\small
+\begin{tabularx}{0.96\linewidth}{@{}P{0.27\linewidth}L@{}}
+\toprule
+Grammar & base rules plus those added by definitions\\
+Signature & each predicate and function, with its argument categories ($e$ or $E$), required types
+and types it assigns, defining DRS, and covert arguments\\
+Types & each type, with its kind and base\\
+Type relations & inference rules and coercions\\
+Conventions & disambiguation patterns\\
+Context & a DRS with an insertion point, and the names of results\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Change is \textbf{monotonic}: rules, types and facts are only added.
+\open{the book has a single timeline. Combining states built separately, as when
+importing files, is not treated.}
+
+\comp{defs}{Definitions}{partial}{3.4, 6.1, 6.2}
+A definition is an ordinary sentence whose rule contains a placeholder \cat{new-X} for the
+phrase or notation being defined. Processing it:
+\begin{enumerate}
+\item creates a predicate (for a noun, adjective, verb, prepositional phrase or formula) or a function
+  (for a term);
+\item creates its grammar rule, in which each variable of the defined
+  expression becomes a slot;
+\item records its defining DRS, whose earlier conditions become presuppositions;
+\item gives each slot, as its required type, the most specific type of its variable;
+\item for a noun or term, records the types of the definiens as those it assigns;
+\item marks as covert any context variable used by the definiens and missing from
+  the defined expression (\C{covert}).
+\end{enumerate}
+Singular \eg{is} yields a distributive adjective and plural \eg{are} a collective one.
+Verb-like definitions also get lifted rules for plurals. Several expressions can be
+defined at once (\eg{we write $x\in S$ and say that $x$ is in $S$}): each is a function
+$t\to t$ applied to the shared definiens. Inside definition blocks, \eg{to be} defines
+rather than asserts.
+
+\open{which token sequences \cat{new-X} may match; the full list of definition forms;
+and definitions by clauses or recursion, where the definiens uses the word being
+defined. The PoC's text has these, e.g.\ strictly positive occurrence.}
+
+\comp{other}{Other state-changing statements}{partial}{3.5.2, 4.1.5, 5.4, 7.4}
+\begin{center}\small
+\begin{tabularx}{0.96\linewidth}{@{}P{0.55\linewidth}L@{}}
+\toprule
+\textbf{Statement} & \textbf{Adds}\\
+\midrule
+\eg{A $T$ consists of a $T_0$ together with a $T_1$\dots such that\dots} & a structure type, and
+  a coercion to $T_0$\\
+\eg{An $S$ of $D$ is an $S$ whose elements are $D$} & an inferential type and its rule\\
+\eg{If $S$ is a set of $D$ and $T\subseteq S$, then $T$ is a set of $D$} & an inference rule\\
+\eg{A $T$ can be considered as the $T'$\dots} & a coercion\\
+\eg{If $M,N,K$ are matrices, `$M+NK$' means `$M+(NK)$'} & a disambiguation pattern\\
+\eg{\dots `$x+y+z$' is unambiguous} & a pattern choosing one of several equivalent parses\\
+A numbered or named result & a name usable after \eg{by}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Several of these are also mathematical claims. Inference rules, coercions and
+\eg{unambiguous} statements have to be true, so each creates an obligation. A \eg{means} statement is
+purely a convention.
+
+\section{Types}
+
+\comp{kinds}{Kinds of type}{stated}{5.3, 5.4.2--5.4.4}
+Types are tags that select readings. They are not sets, and not properties, although each lies close
+to one. Presentation matters: the same object may have a type under one description and not
+under another.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{0.13\linewidth}P{0.24\linewidth}P{0.31\linewidth}L@{}}
+\toprule
+& \textbf{Example} & \textbf{Created by} & \textbf{Law}\\
+\midrule
+Fundamental & \ty{Set}, \ty{Number}, \ty{Group} & objects introduced from nothing; \eg{consists of} &
+  at most one per object; atomic and fresh; can expand\\
+Relational & \ty{Element of a Group} & \eg{$x$ is a \dots\ of $y$}; also carried over to each structure
+  built on $y$'s type & only if there is no fundamental type\\
+Inferential & \ty{Set of Numbers} & \eg{a set whose elements are numbers} &
+  has a base type (\ty{Set}); carries an inference rule\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Every object has the trivial type \ty{Object}. Parametric types such as \ty{Set of} $T$ are
+families of inferential types, introduced by a statement about any \eg{description $D$} \s{5.4.6}.
+There are no types for properties (\eg{prime number}) and no dependent types; presuppositions cover both.
+
+\comp{infer}{Type inference rules}{stated}{5.4.5}
+There are two forms, both extracted from statements:
+\[
+\frac{e_i:T_i\quad \hat\alpha(e_1,\dots,x,\dots,e_n)}{x:T'}
+\qquad\qquad
+\frac{e_i:T_i}{\hat f(e_1,\dots,e_n):T'}
+\]
+where $\hat\alpha$ is an atomic predicate and $\hat f$ a function. E.g.\ from $S:\ty{Set of
+Groups}$ and $\sem{in}(x,S)$, infer $x:\ty{Group}$. A rule must never let the empty set be typed as a
+set of anything in particular, or fundamental types would stop being exclusive.
+The book finds no complete test for this.
+
+\comp{coerce}{Subtyping and coercion}{partial}{5.4.7, 5.4.8}
+\textbf{Subtyping} is the reflexive, transitive closure of \eg{is based on}: \ty{Set of Numbers}
+$\le$ \ty{Set} $\le$ \ty{Object}. A \textbf{coercion} $T\rightsquigarrow T'$ is declared with an explicit
+conversion. Every structure type coerces to its first component's type, and coercions can be chained.
+\open{how a coercion appears in the parse and in the DRS. The filters count coercions, but the
+book does not say where they are recorded.}
+
+\section{Typed parsing}
+
+\comp{cand}{Candidate parses}{stated}{6.3}
+All context-free parses of the sentence, ignoring types. Each is paired with its DRS, considered as
+merged into the context, so the context's conditions command the whole sentence.
+
+\comp{assign}{Type assignment}{stated}{6.1}
+Types are assigned to \emph{occurrences} of expressions in the DRS, by the smallest assignment
+closed under these rules. A condition assigns only to the occurrences it commands.
+\begin{enumerate}
+\item \textbf{Defined terms}: $\hat f(\dots)$ has the types recorded for $f$ in its definition.
+\item \textbf{Defined nouns}: a condition $\hat N(a,\dots)$ assigns the types recorded for $N$ to $a$.
+\item \textbf{Equality}: $a=b$ assigns the types of $a$ to $b$, and those of $b$ to $a$.
+\item \textbf{Plurals}: $a_1\oplus\dots\oplus a_n$ has the common supertypes of its members;
+  $[x\mid x\in X;\dots]\Rightarrow D$ assigns to $X$ the types $x$ has at the end of $D$, and to
+  each $a_i$ if $X=a_1\oplus\dots\oplus a_n$ commands it.
+\item \textbf{Inference}: the rules of \C{infer}, applied to conditions and to terms.
+\end{enumerate}
+
+\comp{req}{Type requirements}{stated}{6.2}
+Each argument of a predicate or function requires the type recorded at its definition, except the first
+argument of a noun, which receives types and requires none. A requirement is met by an assigned type that is
+a subtype of it, or can be coerced to it.
+
+\comp{filter}{Filters}{partial}{6.3}
+\begin{enumerate}
+\item \textbf{Types}: every requirement is met.
+\item \textbf{Variables}: each is bound; none is bound twice in nested scopes; no binder is unused.
+\item \textbf{Conventions}: no subtree matches a pattern excluded by a convention. The base conventions are
+  \eg{$P$ and $Q$ or $R$} as \eg{($P$ and $Q$) or $R$}, and \eg{if and only if} binding loosest. Each parse is judged
+  alone. Quantifier scope needs no filter, since the rules build only the surface order
+  (the book notes an exception for \eg{of}, as in \eg{every element of some set}).
+\item \textbf{Coercions}: discard a parse whose coercions strictly include another's.
+\item \textbf{Symmetry}: among parses that differ only spuriously, keep one.
+\end{enumerate}
+\open{when a difference is spurious: the book says only that the meaning is unaffected.
+Also, \S6.3.4 as printed states filter 4 the wrong way round, and the rule preferring the defining
+reading of \eg{to be} (\S3.5.2) compares parses, unlike the other conventions.}
+
+\textbf{Decidability.} The book calls the general problem equivalent to halting
+\s{5.2.2, 6.5}, because a type may depend on any mathematical fact. But the assignment rules above use only
+atomic conditions, equalities and declared rules, and the book notes that they
+assign finitely many types in a given DRS \s{6.1}. So typed parsing with exactly these
+rules looks decidable, provided that a sentence has finitely many parses and parametric rules are instantiated
+finitely. The synthesis should settle this. The book's own efficient algorithm, which narrows bounds on types, was
+only sketched.
+
+\needspace{9\baselineskip}
+\section{Discourse}
+
+\comp{update}{Context and insertion point}{stated}{3.3.2, 3.5.3}
+The context is a DRS with a marked insertion point $\bullet$, where each new sentence is merged.
+\eg{Let $x$ be a $T$}, \eg{suppose $P$}, and \eg{if/given\dots} at the top level open an implication and
+move the point into it:
+\[
+[\dots\mid\Gamma;\ \bullet]\quad\longrightarrow\quad
+[\dots\mid\Gamma;\ [x\mid T(x)]\Rightarrow[\,\mid\bullet\,]\,]
+\]
+Discharging an assumption moves the point back, which makes the variables introduced since then inaccessible.
+
+\comp{blocks}{Blocks and named results}{partial}{2.5.1, 3.5.1, 3.5.2}
+A separate, fixed grammar arranges sentences into definitions, results, proofs, claims and remarks. Blocks do not share
+referents, except that a proof sees those of its result, and a claim those of the proof around it.
+A result's name can be used wherever a DRS can (\eg{by Theorem 4.10, $P$} is
+$[\text{Theorem 4.10}]\vdash P$). \open{when a variable's or assumption's scope ends, in running text and at the
+end of a block.}
+
+\comp{ana}{Pronouns and definite descriptions}{sketched}{3.3.2, 8.1}
+A pronoun is equated with an accessible referent of suitable type. \eg{The $X$} presupposes that an $X$
+exists: either an accessible one is found, or existence becomes something to prove. It follows van der
+Sandt's treatment. \open{what happens when several referents qualify, and at which step of parsing the choice is made.}
+
+\section{Extensions}
+
+\comp{bind}{Notation that binds variables}{sketched}{2.4.4, 8.2}
+In $\{x\in A\mid\dots\}$, $\sum_{n=1}^N f(n)$ or $\lim_{x\to\infty}$, a variable is bound within the notation. Such rules need
+slots that take a variable together with an expression containing it, and so meanings such as
+$e\to t$ or $e\to e$ as arguments. The book announces a mechanism, also used for axiom schemas, without giving it.
+\open{the whole component. It matters for the PoC, whose subject is itself notation with binders
+($\forall x{:}T,\,U$).}
+
+\comp{short}{Families, ellipsis, symbolic shorthand}{sketched}{8.2}
+Lists (\eg{$a,b\in\mathbb N$}); chains (\eg{$a<b<c$}); formulae as noun phrases (\eg{for every
+$\epsilon>0$}); numerals; ellipsis (\eg{$X_1,\dots,X_k$}), which the book says must be introduced by definitions; and
+symbol conventions (\eg{$p$ is always prime}). \open{rules for all of them. The PoC's text relies
+heavily on indexed families, such as \eg{terms $t_1,\dots,t_q$}.}
+
+\comp{covert}{Covert arguments}{partial}{8.3}
+In $gg'$ the group is unstated. \C{defs} detects such arguments, and parsing leaves a placeholder. It is
+filled from facts that were explicitly \emph{presented} (\eg{$g$ is an element of $G$},
+\eg{$H$ is a subgroup of $G$}), closed under inference. If several candidates remain, the choice must provably not matter.
+This never affects which parse is chosen, so it can be added separately.
+
+\comp{sys}{Systems, models, identification}{stated}{7.4}
+\begin{itemize}
+\item A \textbf{system} introduces objects by axioms, without saying what they are. Each kind of object
+  introduced this way gets a fresh fundamental type.
+\item A \textbf{model} of a system constructs such objects from others and proves the axioms, which
+  shows the system is safe. Nothing outside the model can see the construction.
+\item An \textbf{identification} equates objects of two systems and merges their types. It requires two models, each
+  taking the identified objects from the other system; agreement on shared notation; and that no chain of identifications
+  equates two objects of one system.
+\end{itemize}
+The PoC's \eg{terms} and \eg{contexts} are objects of this kind, so systems are needed from the start. The
+other two are needed only when objects are constructed, or number systems joined.
+
+\section{What the synthesis must decide or supply}
+
+Collected from the \textit{Open} points, in the order I would take them:
+
+\begin{enumerate}
+\item \textbf{The condition language}: \eg{or}, and accessibility and command for $\Leftrightarrow$ and \eg{or} (\C{drs}).
+\item \textbf{A base grammar}: a complete list of rules, limited at first to what the PoC's
+  definitions use (\C{base}).
+\item \textbf{Definition forms}, including definitions by clauses and by recursion (\C{defs}).
+\item \textbf{Binding notation and indexed families} (\C{bind}, \C{short}).
+\item \textbf{Coercions}: how they are recorded in a parse (\C{coerce}).
+\item \textbf{Sameness of readings}, which filter 5 depends on (\C{filter}).
+\item \textbf{Pronouns and \eg{the}}: when and how they are resolved (\C{ana}).
+\item \textbf{Scope}: when variables and assumptions end (\C{blocks}).
+\item \textbf{Decidability} of the assignment and filtering rules (\C{filter}).
+\item \textbf{Obligations}: collecting presuppositions, existence claims, coercions and \eg{unambiguous} statements into
+  one notion (\C{pre}, \C{other}, \C{ana}).
+\item \textbf{Combining states} built separately (\C{state}).
+\end{enumerate}
+
+Items 6 and 11 overlap with decisions D7 and D5 in \texttt{decisions.md}. The synthesis
+can state the alternatives, and leave the choice there.
+
+\end{document}

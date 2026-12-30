@@ -1,0 +1,515 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{mathpazo}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Language of Mathematics: a summary of the theory}}
+
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\AtBeginDocument{\setlength{\abovedisplayskip}{9pt plus 2pt}\setlength{\belowdisplayskip}{9pt plus 2pt}\setlength{\abovedisplayshortskip}{9pt plus 2pt}\setlength{\belowdisplayshortskip}{9pt plus 2pt}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\s}[1]{{\small(\S#1)}}
+\newcommand{\cat}[1]{\textsf{#1}}
+\newcommand{\ty}[1]{\textsc{#1}}
+\newcommand{\sem}[1]{\mathit{#1}}
+\newcommand{\eg}[1]{`#1'}
+\newcommand{\defeq}{\mathrel{\overset{\text{df}}{\Leftrightarrow}}}
+% \drs{referents}{conditions}
+\newcommand{\drs}[2]{{\renewcommand{\arraystretch}{1.1}%
+  \begin{array}{|@{\;}l@{\;}|}\hline #1\\\hline #2\\\hline\end{array}}}
+
+\title{\vspace{-1.6cm}\textbf{The Language of Mathematics}\\[2pt]
+  \large A high-level summary of Ganesalingam's theory}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.8cm}
+
+{\small This document summarizes M.~Ganesalingam, \emph{The Language of
+Mathematics} (LNCS 7805, Springer, 2013). References of the form (\S3.3) are to
+that book. It describes the book's theory only and makes no design proposals.
+Remarks that are not the book's own are marked \emph{Note}.}
+
+\section{Aim and scope}
+
+The book gives a formal account of the language of mathematics in the style of
+generative linguistics: a grammar that determines the structure of a sentence,
+and a compositional semantics that maps the structure to a logical
+representation. A sentence is acceptable when exactly one analysis survives.
+
+\textbf{Covered.} All of pure mathematics, in the register of careful textbooks,
+in English, and only in the \emph{formal mode}: sentences whose content is
+entirely truth-conditional and about mathematical objects and facts.
+\textbf{Excluded.} The \emph{informal mode}, i.e.\ commentary (\eg{it would be
+interesting to\dots}), which is as hard as general natural language \s{1.3}.
+
+Two commitments shape everything else.
+
+\begin{itemize}
+\item \textbf{Full adaptivity} \s{1.2.3}. No mathematics is built into the
+  theory. Vocabulary, notation, types, and even sets and numbers must be
+  extracted from the text that introduces them. Where real texts leave out
+  something the theory needs, there is an \emph{informational gap}, and the
+  theory must exhibit a short sentence that could be inserted to fill it
+  (\S\ref{sec:gaps} below lists them).
+\item \textbf{Time} \s{1.2.2}. Mathematics is learnt in an order. A definition
+  changes the language for everything after it, and the change is
+  \emph{monotonic}: what was true or parseable stays so.
+\end{itemize}
+
+\section{The components and how they fit together}
+
+\begin{center}
+\begin{tikzpicture}[
+  font=\small, >={Stealth[length=2mm]},
+  box/.style={draw,rounded corners=2pt,align=center,inner sep=5pt,minimum height=1.05cm},
+  st/.style={box,fill=black!6}]
+\node[box] (text) {Sentence};
+\node[box,right=0.75cm of text] (parses) {All parses:\\tree + DRS};
+\node[box,right=0.75cm of parses] (types) {Types assigned\\vs.\ required};
+\node[box,right=0.75cm of types] (filters) {Filters};
+\node[box,right=0.75cm of filters] (one) {Exactly one\\parse left};
+\node[st,below=1.15cm of types,xshift=-7mm,font=\footnotesize] (state) {\textbf{Current language and context}\\
+  grammar rules \,$\cdot$\, predicates and functions \,$\cdot$\, types and inference rules\\
+  coercions \,$\cdot$\, disambiguation conventions \,$\cdot$\, context DRS};
+\draw[->] (text)--(parses); \draw[->] (parses)--(types);
+\draw[->] (types)--(filters); \draw[->] (filters)--(one);
+\draw[->] (state.north-|parses)--(parses.south);
+\draw[->] (state.north-|types)--(types.south);
+\draw[->] (state.north-|filters)--(filters.south);
+\draw[->] ([xshift=6mm]one.south) |- node[pos=0.25,right,align=left]{merge; if a\\definition,\\extend} (state.east);
+\end{tikzpicture}
+\end{center}
+
+A sentence is parsed against the language as it currently stands, disambiguated
+using types, and merged into the discourse. If it is a definition, or one of a
+few other special statements, it also extends the language used for the next
+sentence.
+
+\begin{samepage}
+\emph{Note.} The book does not tabulate it, but its chapters imply this division between
+what the theory fixes and what it learns:
+
+\begin{tabularx}{\linewidth}{@{}P{0.47\linewidth}L@{}}
+\toprule
+\textbf{Fixed in the theory} & \textbf{Learnt from the text}\\
+\midrule
+Function words and ordinary English constructions & Mathematical words and phrases\\
+How definitions create rules and predicates & Symbolic notation, with arbitrary syntax\\
+The kinds of type, and how types flow & The types themselves and most rules relating them\\
+Conventions for coordination and quantifier scope & Other disambiguation conventions\\
+Document structure (results, proofs, definitions) & Names of results (\eg{Cauchy's Theorem})\\
+\bottomrule
+\end{tabularx}
+\end{samepage}
+
+\section{The phenomena to be explained}
+
+Chapter 2 describes mathematical language before any formalism is introduced.
+
+\begin{itemize}
+\item \textbf{Words and symbols are interleaved} \s{2.1}. A term may stand where
+  a noun phrase stands, and a formula where a sentence stands. The reverse is
+  limited: a noun phrase cannot be placed inside a term.
+\item \textbf{The words are simpler than ordinary English} \s{2.3}. There is
+  little inflection, almost no variation in tense, and no events, modality or vagueness. The language
+  means what it literally says. The main exception is \eg{if} in definitions,
+  which means \eg{if and only if}. Anaphora and presupposition remain.
+\item \textbf{The symbols are more complex than a formal language} \s{2.4}.
+  Their syntax can be extended arbitrarily, and depends on what the symbols
+  denote.
+\item \textbf{Variables} are introduced by \eg{let}, \eg{for all}, \eg{if $x$ is
+  a\dots}, or bound inside notation \s{2.4.4, 2.5.2}.
+\item \textbf{Texts are built from blocks}: results, proofs, definitions,
+  with assumptions that can be made and discharged. By convention each sentence
+  follows logically from those before it \s{2.5}.
+\item \textbf{Reanalysis} \s{2.6}. The analysis of fixed notation can change as
+  more is learnt. In $x^2$, the $2$ is first a fixed mark, then an integer
+  exponent, then a real or complex one. The definitions agree wherever they overlap.
+\end{itemize}
+
+\section{Syntax}
+
+One context-free grammar covers words and symbols alike \s{3.1}. There is no
+separate lexicon: a word is a rule. Rules mix fixed tokens with typed slots:
+\[
+\cat{NP}\to\cat{Term}\qquad
+\cat{S}\to\cat{Formula}\qquad
+\cat{AP}_{\text{dist}}\to\text{prime}\qquad
+\cat{Term}_{\ty{Number}}\to[\,\cat{Term}_{\ty{Field}}:\cat{Term}_{\ty{Field}}\,]
+\]
+
+Each distinct use of a symbol is a separate rule, so there is one $+$ rule for
+numbers, another for matrices, and so on. This raises the question of what the type
+subscripts do \s{3.2}. If ignored, every $+$ is ambiguous and nonsense such as
+$\#\#\#\#3$ is generated. If treated as plain syntactic categories, variables
+cannot be parsed, because the grammar does not know the type of $N$ in $N+MB$.
+Chapters 4--6 resolve this.
+
+\section{Semantics}
+
+\subsection{Why not first-order logic}
+
+Quantifiers in mathematical prose bind beyond their own clause. In \eg{$V=U\cap
+H$ for some $U$ in $\mathcal T$ and $U\cap H=i^{-1}(U)$}, translating the
+clauses separately and joining them with $\wedge$ leaves the second $U$ unbound
+\s{3.3.1}. The book therefore uses \textbf{Discourse Representation Theory}
+(DRT). A \emph{discourse representation structure} (DRS) is a box holding the
+\emph{referents} introduced so far and the \emph{conditions} on them. Boxes are
+combined by a merge $\sqcup$, so a referent introduced in one clause stays
+available to the next:
+\[
+\drs{U}{\sem{in}(U,\mathcal T)\\ \alpha(U)}
+\;\sqcup\;
+\drs{\phantom{U}}{\beta(U)}
+\;=\;
+\drs{U}{\sem{in}(U,\mathcal T)\\ \alpha(U)\\ \beta(U)}
+\]
+Conditions may be atomic, equalities, negated boxes, or implications between
+boxes. Which referents are \emph{accessible} from where decides what a pronoun
+or variable can refer to \s{3.3.2}.
+
+\subsection{Extensions to DRT}
+
+\begin{tabularx}{\linewidth}{@{}P{0.24\linewidth}L@{}}
+\toprule
+\textbf{Semantic functions} \s{3.3.3} & Terms become function applications,
+e.g.\ $\sem{sum}(3(),4())$. A subterm is therefore not an antecedent for \eg{it};
+only noun phrases are.\\
+\textbf{Variables} \s{3.3.4} & A variable is a \emph{named} referent. \eg{A
+natural number $n$} and \eg{a natural number} are analysed alike, except that the first referent has a name.\\
+\textbf{Presuppositions} \s{3.3.5} & Each predicate or function carries a
+\emph{defining DRS}, which states its meaning and the conditions of use:
+$x^{-1}$ presupposes $x\neq0$. These are obligations to check. They never supply
+type information.\\
+\textbf{Plurals} \s{3.3.6} & Plural referents $X=a\oplus b$. A
+\emph{distributive} predicate applies to each member (\eg{3 and 5 are prime}); a
+\emph{collective} one applies to the group (\eg{$a$ and $b$ are parallel}).\\
+\textbf{Compositionality} \s{3.3.7} & In $\lambda$-DRT every grammar rule carries
+a $\lambda$-term, so any constituent has a meaning. The basic categories are DRSs, entities,
+collections, and the variables of the text.\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\section{Definitions: how the language grows}
+
+Definitions are parsed by ordinary grammar rules containing a placeholder,
+\cat{new-X}, that matches unfamiliar words or symbols \s{3.4}. For example,
+\eg{We say that a natural number $n$ is prime if\dots} matches a rule of the form
+\[
+\cat{Def}\;\to\;\text{a }\cat{NBar}\ \cat{Var}\text{ is }\cat{new-AP}_{\text{dist}}\text{ if }\cat{S}
+\]
+and has three effects:
+\begin{enumerate}
+\item a new predicate, $\sem{prime}(\bullet)$;
+\item a new grammar rule, $\cat{AP}_{\text{dist}}\to\text{prime}$, denoting that predicate;
+\item a defining DRS:\quad
+  $\drs{n}{\sem{natural\ number}(n)\\ \sem{prime}(n)\defeq\cdots}$
+  \quad whose first condition becomes a presupposition.
+\end{enumerate}
+
+Notation works the same way: \eg{we write $[E:F]$ for the dimension of\dots}
+creates a rule in which the variables $E$ and $F$ have become typed slots. The
+wording of the definition also carries grammatical information. Singular \eg{is}
+defines a distributive adjective, and plural \eg{are} a collective one.
+
+\section{Discourse}
+
+\begin{itemize}
+\item \textbf{Blocks} have their own fixed grammar, separate from the sentence
+  grammar. A proof can access the variables of its result. Each result adds its name to the
+  grammar, so that \eg{by Theorem 4.10} can be parsed \s{3.5.2}.
+\item \textbf{\eg{Let} and \eg{suppose}} place their content in the antecedent of an
+  implication and move the \emph{insertion point} into the consequent, where
+  all later sentences go. Discharging an assumption moves it back, and the
+  variables introduced since become inaccessible \s{3.5.3}.
+\item \textbf{Explanation}: \eg{by $P$, $Q$}, and similar, are recorded as an
+  explanatory relation between facts, beyond the assertion of each \s{3.5.1}.
+\end{itemize}
+
+Because all of this is expressed inside the DRS, one mechanism handles the flow of information
+within a sentence and between sentences.
+
+\section{Ambiguity}
+
+Chapter 4 argues that ambiguity is pervasive and that no existing method removes it.
+
+\begin{itemize}
+\item \textbf{Symbols.} $\lambda+K=S$ has the shape of $X+Y=Z$, but in its source
+  it means $\lambda+(K=S)$: a theory extended by an equation. Operator precedence cannot
+  capture this. Collisions also grow faster than linearly as notation
+  accumulates \s{4.1}.
+\item \textbf{Words.} Word sense (\eg{prime} number, ideal, knot), attachment
+  (\eg{the splitting field of some polynomial over $F_0$}), coordination and
+  quantifier scope \s{4.2}.
+\item \textbf{Both at once.} In \eg{\dots\ under a binary operation $*$ if
+  $x*y=y*x$}, the words are needed to parse the symbols. In \eg{$aRb$ and $bRc$
+  for some $a,b,c$}, the symbols are needed to decide what \eg{for} attaches to
+  \s{4.3}.
+\end{itemize}
+
+\textbf{Conclusion:} words and symbols must be disambiguated together, and types
+must do most of the work. Notation is made subordinate to type, so that notations
+for different types cannot collide. Parsing relies only on positive information
+about types, which keeps it monotonic.
+
+A few mechanisms do not depend on the inner workings of type \s{4.1.5, 4.2.3}:
+\begin{itemize}
+\item \textbf{\eg{means} statements}: \eg{If $M,N,K$ are matrices, then `$M+NK$' means
+  `$M+(NK)$'} replaces precedence. Each statement is local and applies to whole types.
+\item \textbf{\eg{is unambiguous} statements} cover associativity and reanalysis,
+  where the readings differ but the meaning does not.
+\item \textbf{Fixed conventions}: \eg{$P$ and $Q$ or $R$} is \eg{($P$ and $Q$) or
+  $R$}. Quantifiers take scope in the order written, except with
+  \eg{of} and similar cases.
+\end{itemize}
+
+\section{Types}
+
+\subsection{What a type is}
+
+The book separates two ideas usually called \eg{type} \s{5.1--5.2}: a
+\emph{formal tag} that selects between readings, and a \emph{property} that an
+object has. Mathematics needs tags that lie close to properties but do not
+coincide with them. Such types are \emph{non-extensional}: two descriptions of
+the same object can carry different types.
+
+\textbf{Methodology} \s{5.3.1}. A type distinction is introduced only if it is needed to
+resolve overloaded notation. Types are not used to reject errors; presuppositions
+do that. Consequently:
+\begin{itemize}
+\item All numbers share one type, \ty{Number}, although textbooks construct them
+  as different objects. Numbers are not sets \s{5.3.2}.
+\item \eg{Prime number} is not a type, and properties do not create subtypes. There are no
+  dependent types: a single \ty{Matrix} suffices, with sizes left to
+  presuppositions \s{5.3.3}.
+\item A test for two types being the same: something introduced as a $T$ can turn
+  out to be a $T'$, and vice versa. A ring can turn out to be a field, and all
+  fields are rings, so there is no type \ty{Field} \s{5.4.2}.
+\end{itemize}
+
+\subsection{The kinds of type \normalfont\small(\S5.4)}
+
+\begin{tabularx}{\linewidth}{@{}P{0.13\linewidth}P{0.27\linewidth}L@{}}
+\toprule
+\textbf{Kind} & \textbf{Examples} & \textbf{Nature and origin}\\
+\midrule
+Fundamental & \ty{Set}, \ty{Number}, \ty{Group}, \ty{Function} &
+  What the object intrinsically is. Each object has at most one. Created
+  when objects are introduced from nothing, or by \eg{an $X$ consists of a $Y$ together
+  with\dots}. Every such structure gets a fresh type. These types are \emph{open}: they can
+  expand, as \ty{Number} does.\\
+Relational & \ty{Element of a Group}, \ty{Morphism of a Category} &
+  Holds because the object was \emph{presented} as belonging to something.
+  Only for objects with no fundamental type. Created by definitions
+  with \eg{of}.\\
+Inferential & \ty{Set of Numbers}, \ty{Function from Numbers to Numbers} &
+  Lets the type of one object follow from another's: from $x\in S$, infer that
+  $x$ is a \ty{Number}. Non-extensional because the empty set of numbers and the
+  empty set of functions are one object, yet their sums differ ($0$ against the zero function).\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+There is also a trivial top type, \ty{Object}. The relations between types are:
+\begin{itemize}
+\item \textbf{Inference rules}, extracted from statements such as \eg{every
+  element of a set of groups is a group} \s{5.4.5}. Parametric types (\ty{Set of}
+  $T$) are families of ordinary types introduced together \s{5.4.6}.
+\item \textbf{Subtyping}, only from an inferential type to its base: \ty{Set of
+  Numbers} is a subtype of \ty{Set} \s{5.4.7}.
+\item \textbf{Coercion}, where one thing \eg{can be considered as} another: a metric
+  space as a topological space, and any structure as its first component
+  \s{5.4.8}.
+\end{itemize}
+
+The system is neither structural nor nominal in the usual type-theoretic sense.
+Two different types may share a name, and types come into being over time
+\s{5.5}.
+
+\section{Typed parsing}
+
+Chapter 6 combines the previous components. It is a \emph{declarative} definition of
+which parses are valid, not an algorithm.
+
+\textbf{Assignment} \s{6.1}. Types are attached to each \emph{occurrence} of an
+expression in the DRS. A condition passes types only to occurrences it
+\emph{commands}, roughly those that come later or lie deeper. Types come from
+definitions, equalities, plurals and inference rules.
+
+\textbf{Requirement} \s{6.2}. Each slot of a predicate or function requires the
+type its variable had in the definition.
+
+\textbf{Filtering} \s{6.3}. Starting from all context-free parses, discard those
+that fail:
+\begin{enumerate}
+\item \textbf{Type}: every requirement is met by an assigned type or a subtype of it.
+\item \textbf{Variables}: none is free, none is bound twice in overlapping scopes,
+  and no binder is unused.
+\item \textbf{Structural conventions}: the \eg{means}, \eg{is unambiguous} and
+  coordination rules. Each parse is judged on its own, never by comparison with
+  another, so the order of these filters does not matter.
+\item \textbf{Coercions}: prefer the parse that uses fewer.
+\item \textbf{Symmetry breaking}: if the remaining readings mean the same,
+  choose any one.
+\end{enumerate}
+No parse left means the sentence is ungrammatical, one means it is
+unambiguous, and several mean it is ambiguous.
+
+{\small\emph{Note.} \S6.3.4 as printed says to discard the parse whose coercions are the
+\emph{smaller} set. This contradicts its title, \eg{Type Cast Minimisation}, and appears to
+be a slip; item 4 follows the title.}
+
+\textbf{Example} \s{6.4}. \eg{An ideal $I$ in a commutative ring $R$ is prime if
+and only if the factor ring $R/I$ is an integral domain.}
+\[
+\drs{R\;\; I\;\; x}{
+  \sem{ring}(R)\\
+  \sem{commutative}(R)\\
+  \sem{ideal}(I,R)\\
+  x=\sem{quotient}(R,I)\\
+  \sem{factor\ ring}(x)\\
+  \sem{prime}_{?}(I)\Leftrightarrow\sem{integral\ domain}(x)}
+\qquad
+\begin{array}{l}
+\sem{ring}(R)\text{ assigns }\ty{Ring}\text{ to every later }R.\\
+\sem{ideal}(I,R)\text{ assigns }\ty{Ideal}\text{ to every later }I.\\[4pt]
+\sem{prime}_{\text{number}}\text{ requires }\ty{Number}:\text{ rejected.}\\
+\sem{prime}_{\text{ideal}}\text{ requires }\ty{Ideal}:\text{ accepted.}
+\end{array}
+\]
+The word \eg{ideal} types the symbol $I$, which in turn selects the sense of the
+word \eg{prime}.
+
+\textbf{Computation} \s{5.2.2, 6.5}. In general the problem is equivalent to the halting
+problem, since inferring a type can depend on an arbitrary mathematical fact.
+The book holds that this does not matter in practice: the difficulty of real
+examples tails off quickly. It sketches an algorithm that tightens lower and
+upper bounds on the types of each constituent, and that detects contrived cases
+instead of running indefinitely. The details were left to a later paper.
+
+\section{Foundations}
+
+The type system needs numbers not to be sets, and natural numbers to be integers.
+Standard constructions make both false. Chapter 7 repairs the foundations so that
+the language and the mathematics agree.
+
+\begin{itemize}
+\item \textbf{Ontogeny} \s{7.2.5}: the order in which an individual learns
+  mathematics. No stage is privileged (\emph{isochrony}), so a theory may not
+  rely on hindsight, and nothing already true may be revised. The author regards this
+  perspective as the chapter's main contribution.
+\item \textbf{Systems} \s{7.4.1}: a block that introduces objects axiomatically,
+  without saying what they are made of. For ordered pairs: $(a,b)$ exists,
+  and $(a,b)=(x,y)$ if and only if $a=x$ and $b=y$.
+\item \textbf{Models} \s{7.4.1}: a block that constructs objects satisfying a system,
+  e.g.\ pairs as $\{\{a\},\{a,b\}\}$. It shows that the objects \emph{could} be
+  sets, so no new axioms are really needed, but later text cannot see the
+  construction. A system may have several models.
+\item \textbf{Identification} \s{7.4.2}: \eg{we identify each natural number $n$ with the
+  integer $n_{\mathbb Z}$} asserts equality and merges the two types. Isomorphism is not
+  enough to license this. It requires a model of each system in which the
+  identified objects are the other system's, agreement on shared notation, and
+  no two objects of one system ending up identified through a chain.
+\end{itemize}
+
+These are applied to pairs, relations, each number system, and ordinals and
+cardinals; sets and categories are discussed briefly \s{7.5}. \ty{Number} is the type
+that results from identifying the number systems so far introduced.
+
+\section{Extensions}
+
+Chapter 8 treats these only in outline.
+
+\begin{tabularx}{\linewidth}{@{}P{0.27\linewidth}L@{}}
+\toprule
+\textbf{Covert arguments} \s{8.3} & In $gg'$ the group is unstated. If the right side of a
+  definition uses a context variable that the left side omits, that variable is a hidden
+  argument. Parsing leaves a placeholder, which is resolved afterwards from
+  explicitly presented facts, again using bounds.\\
+\textbf{Anaphora, \eg{the}} \s{8.1} & Pronouns can be resolved using types. \eg{The $X$}
+  requires checking that such an object exists, which may need a proof.\\
+\textbf{Prepositions, \eg{a}} \s{8.1} & Slots can be labelled with prepositions, and types
+  resolve attachment. \eg{A} means \eg{every} or \eg{some} by position.\\
+\textbf{Higher-order notation} \s{8.2} & For the few statements about arbitrary
+  properties, notation such as $\lim_{x\to\infty}$, and ellipsis (\eg{$1^2+\cdots+n^2$}).\\
+\textbf{Symbolic shorthand} \s{8.2} & Chains ($a<b<c$), lists ($a,b\in\mathbb N$), formulae used
+  as noun phrases (\eg{for every $\epsilon>0$}), and decimal numerals.\\
+\textbf{Symbol conventions} \s{8.2} & \eg{$p$ always denotes a prime}, carried over to
+  $p'$ and $p_0$.\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\section{Gaps and limits}
+\label{sec:gaps}
+
+\textbf{Informational gaps.} Real texts omit the following, and the book supplies a
+possible form of words for each:
+
+\begin{tabularx}{\linewidth}{@{}LP{0.52\linewidth}@{}}
+\toprule
+\textbf{Missing information} & \textbf{Statement that supplies it}\\
+\midrule
+How $a+bc$ groups \s{4.1.5} & \eg{\dots means\dots}\\
+That new notation subsumes the old \s{4.1.5} & \eg{\dots is unambiguous}\\
+Type inference rules \s{5.4.5} & \eg{If $A$ is a set of groups and $x\in A$, then $x$ is a group}\\
+Families of types \s{5.4.6} & \eg{Let $D$ be a description. A set of $D$ is\dots}\\
+The type \ty{Ideal}, distinct from a subset \s{5.4.2} & \eg{An ideal consists of a set\dots}\\
+Exact coercions \s{5.4.8} & \eg{$(M,d)$ can be considered as $(M,\mathcal T)$, where\dots}\\
+What numbers, pairs, etc.\ are \s{7.4} & System and model blocks, identification statements\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\textbf{What the book does not provide.}
+\begin{itemize}
+\item A complete grammar. Rules are given as illustrations.
+\item An algorithm for typed parsing beyond the sketch in \S6.5, or full treatments of the
+  topics in \S8.1--8.2.
+\item A way to verify mathematics. The theory says what a text means and which
+  presuppositions it incurs, not whether its proofs are correct.
+\item An evaluation of the whole theory. The preface reports a parser, built with Thomas
+  Barnet-Lamb in 2011--12, that gave correct semantics for over 95\% of an unseen
+  corpus, with under 5\% of input ambiguous. That test covered a single area of mathematics,
+  with a fixed list of permitted non-mathematical words and without type fully integrated.
+\end{itemize}
+
+\section*{Coverage of this summary}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}P{0.27\linewidth}LL@{}}
+\toprule
+\textbf{Chapter} & \textbf{Summarized above} & \textbf{Left out}\\
+\midrule
+1 Introduction (1--15) & Aim, scope, adaptivity, time & Comparison with Ranta, de Bruijn and computer languages\\
+2 Language (17--38) & All main phenomena & Most examples\\
+3 Framework (39--85) & Syntax, DRT and its extensions, definitions, discourse & Full
+  $\lambda$-DRT rules; rules for definitions of several items at once; comparison with NaProChe\\
+4 Ambiguity (87--112) & Kinds of ambiguity, type-free mechanisms & Survey of existing methods\\
+5 Type (113--156) & Methodology, kinds of type, relations & Exact forms that trigger type creation;
+  disambiguation of $f^{-1}$ by homogeneity\\
+6 Typed parsing (157--173) & Assignment, requirement, filters, example & Precise assignment rules
+  for each mechanism\\
+7 Foundations (175--235) & The three mechanisms and their motive & Rejected approaches;
+  worked construction of the number systems; exact identification conditions\\
+8 Extensions (237--247) & Every topic, briefly & Details of the covert-argument mechanism\\
+\bottomrule
+\end{tabularx}}
+
+\end{document}
