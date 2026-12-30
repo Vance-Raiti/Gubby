@@ -25,6 +25,6 @@ Gubby is a Lean 4 library that implements the theory of mechanized productive la
 
 ## Proof of concept
 
-- The quoted text of the Type Theory section of the Polymathematics Encyclopedia is ported to Gubby, from a pinned commit of its repository on GitHub. *Deferred:* the commit, until the section is pushed.
+- The quoted text of the [Type Theory section](https://github.com/Vance-Raiti/polymathematics-textbook/tree/314b9981a1b4fa7026b52ca0c30917b57c6762c3/srcs/01-type-theory) of the Polymathematics Encyclopedia is ported to Gubby.
 - All quoted passages should be ported: blockers to this should be dealt with as they come up.
 - The entry on consistency is reworded as "A type theory $S$ is consistent if there is no closed term $p : ⊥$ of $S$, and inconsistent if there is a closed term $p : ⊥$ of $S$."
