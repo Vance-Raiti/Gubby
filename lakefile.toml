@@ -1,0 +1,14 @@
+name = "gubby"
+defaultTargets = ["Gubby", "gubby"]
+
+[[lean_lib]]
+name = "Gubby"
+
+[[lean_exe]]
+name = "gubby"
+root = "Main"
+supportInterpreter = true
+
+[[lean_lib]]
+name = "Tests"
+globs = ["Tests.+"]
